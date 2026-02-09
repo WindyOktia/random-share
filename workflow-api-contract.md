@@ -44,7 +44,7 @@ This document describes the API contract for the Workflow Management module, cov
 | version | integer | Version number |
 
 Example:
-
+```json
 {
   "id": "WF-001",
   "name": "Leave Request Auto-Approval",
@@ -71,7 +71,7 @@ Example:
   },
   "version": 3
 }
-
+```
 ### User
 
 | Field | Type | Description |
@@ -91,7 +91,7 @@ Example:
 | value | string \| number \| boolean \| array \| null | Comparison value |
 
 Example:
-
+```json
 {
   "id": "cond-1",
   "type": "condition",
@@ -99,6 +99,7 @@ Example:
   "operator": "less_equal",
   "value": "3"
 }
+```
 
 ### ConditionGroup
 
@@ -110,7 +111,7 @@ Example:
 | conditions | array | Nested conditions or groups |
 
 Example:
-
+```json
 {
   "id": "group-1",
   "type": "group",
@@ -132,7 +133,7 @@ Example:
     }
   ]
 }
-
+```
 ### Supported Operators
 
 | Operator | Description | Value Required |
@@ -164,7 +165,7 @@ Example:
 | order | integer | Execution order |
 
 Example:
-
+```json
 {
   "id": "action-1",
   "action": "send_email",
@@ -172,7 +173,7 @@ Example:
   "value": "Your leave request has been automatically approved",
   "order": 1
 }
-
+```
 ### Supported Action Types
 
 | Action | Description | Target | Value |
@@ -248,7 +249,7 @@ Retrieve a paginated list of workflows with optional filtering.
 GET /api/v1/workflows?page=1&limit=10&status=active&search=leave
 
 **Response:** `200 OK`
-
+```json
 {
   "success": true,
   "data": {
@@ -300,6 +301,7 @@ GET /api/v1/workflows?page=1&limit=10&status=active&search=leave
     }
   }
 }
+```
 
 ---
 
@@ -320,7 +322,7 @@ Retrieve a single workflow with full details including conditions and actions.
 GET /api/v1/workflows/WF-001
 
 **Response:** `200 OK`
-
+```json
 {
   "success": true,
   "data": {
@@ -415,9 +417,10 @@ GET /api/v1/workflows/WF-001
     "version": 3
   }
 }
+```
 
 **Response:** `404 Not Found`
-
+```json
 {
   "success": false,
   "error": {
@@ -425,7 +428,7 @@ GET /api/v1/workflows/WF-001
     "message": "Workflow with ID 'WF-999' not found"
   }
 }
-
+```
 ---
 
 ### Create Workflow
@@ -435,7 +438,7 @@ Create a new workflow.
 **Endpoint:** `POST /workflows`
 
 **Request Body:**
-
+```json
 {
   "name": "Leave Request Auto-Approval",
   "description": "Automatically approve leave requests that are 3 days or less",
@@ -504,6 +507,8 @@ Create a new workflow.
   ]
 }
 
+```
+
 **Validation Rules:**
 
 | Field | Rules |
@@ -521,7 +526,7 @@ Create a new workflow.
 | actions[].order | Required, positive integer |
 
 **Response:** `201 Created`
-
+```json
 {
   "success": true,
   "data": {
@@ -565,8 +570,10 @@ Create a new workflow.
   "message": "Workflow created successfully"
 }
 
-**Response:** `400 Bad Request`
+```
 
+**Response:** `400 Bad Request`
+```json
 {
   "success": false,
   "error": {
@@ -588,6 +595,7 @@ Create a new workflow.
     ]
   }
 }
+```
 
 ---
 
@@ -604,7 +612,7 @@ Update an existing workflow.
 | id | string | Yes | Workflow ID |
 
 **Request Body:**
-
+```json
 {
   "name": "Leave Request Auto-Approval v2",
   "description": "Updated description with new conditions",
@@ -644,7 +652,7 @@ Update an existing workflow.
     }
   ]
 }
-
+```
 **Notes:**
 - Include `id` for existing conditions/actions to update them
 - Omit `id` to create new items
@@ -652,7 +660,7 @@ Update an existing workflow.
 - A new version is created on each update
 
 **Response:** `200 OK`
-
+```json
 {
   "success": true,
   "data": {
@@ -713,7 +721,7 @@ Update an existing workflow.
   },
   "message": "Workflow updated successfully"
 }
-
+```
 ---
 
 ### Delete Workflow
@@ -733,14 +741,15 @@ Delete a workflow.
 DELETE /api/v1/workflows/WF-001
 
 **Response:** `200 OK`
-
+```json
 {
   "success": true,
   "message": "Workflow deleted successfully"
 }
+```
 
 **Response:** `409 Conflict`
-
+```json
 {
   "success": false,
   "error": {
@@ -748,7 +757,7 @@ DELETE /api/v1/workflows/WF-001
     "message": "Cannot delete workflow. It is currently being used by active submissions."
   }
 }
-
+```
 ---
 
 ### Duplicate Workflow
@@ -764,19 +773,19 @@ Create a copy of an existing workflow.
 | id | string | Yes | Source workflow ID |
 
 **Request Body (optional):**
-
+```json
 {
   "name": "Leave Request Approval (Copy)",
   "status": "draft"
 }
-
+```
 **Notes:**
 - If `name` is not provided, defaults to `{original_name} (Copy)`
 - If `status` is not provided, defaults to `draft`
 - All conditions and actions are duplicated with new IDs
 
 **Response:** `201 Created`
-
+```json
 {
   "success": true,
   "data": {
@@ -819,7 +828,7 @@ Create a copy of an existing workflow.
   },
   "message": "Workflow duplicated successfully"
 }
-
+```
 ---
 
 ### Test Workflow
@@ -835,7 +844,7 @@ Test a workflow against sample data without executing actions.
 | id | string | Yes | Workflow ID |
 
 **Request Body:**
-
+```json
 {
   "testData": {
     "total_days": 2,
@@ -846,9 +855,9 @@ Test a workflow against sample data without executing actions.
     "manager_email": "manager@company.com"
   }
 }
-
+```
 **Response:** `200 OK`
-
+```json
 {
   "success": true,
   "data": {
@@ -925,9 +934,9 @@ Test a workflow against sample data without executing actions.
     ]
   }
 }
-
+```
 **Response (Conditions Not Matched):** `200 OK`
-
+```json
 {
   "success": true,
   "data": {
@@ -945,7 +954,7 @@ Test a workflow against sample data without executing actions.
     "actionsToExecute": []
   }
 }
-
+```
 ---
 
 ### Get Workflow Version History
@@ -972,7 +981,7 @@ Retrieve version history of a workflow.
 GET /api/v1/workflows/WF-001/versions?page=1&limit=20
 
 **Response:** `200 OK`
-
+```json
 {
   "success": true,
   "data": {
@@ -1018,7 +1027,7 @@ GET /api/v1/workflows/WF-001/versions?page=1&limit=20
     }
   }
 }
-
+```
 ---
 
 ### Get Specific Version
@@ -1039,7 +1048,7 @@ Retrieve a specific version of a workflow.
 GET /api/v1/workflows/WF-001/versions/2
 
 **Response:** `200 OK`
-
+```json
 {
   "success": true,
   "data": {
@@ -1079,9 +1088,9 @@ GET /api/v1/workflows/WF-001/versions/2
     }
   }
 }
-
+```
 **Response:** `404 Not Found`
-
+```json
 {
   "success": false,
   "error": {
@@ -1089,7 +1098,7 @@ GET /api/v1/workflows/WF-001/versions/2
     "message": "Version 99 not found for workflow WF-001"
   }
 }
-
+```
 ---
 
 ### Restore Version
@@ -1110,7 +1119,7 @@ Restore a workflow to a specific version.
 POST /api/v1/workflows/WF-001/versions/2/restore
 
 **Response:** `200 OK`
-
+```json
 {
   "success": true,
   "data": {
@@ -1157,7 +1166,7 @@ POST /api/v1/workflows/WF-001/versions/2/restore
   },
   "message": "Workflow restored to version 2 successfully"
 }
-
+```
 ---
 
 ## Forms API
@@ -1182,7 +1191,7 @@ Retrieve available forms for workflow reference.
 GET /api/v1/forms?category=HR&search=leave
 
 **Response:** `200 OK`
-
+```json
 {
   "success": true,
   "data": {
@@ -1348,7 +1357,7 @@ GET /api/v1/forms?category=HR&search=leave
     "categories": ["HR", "Finance", "Procurement", "IT"]
   }
 }
-
+```
 ---
 
 ### Get Form by ID
@@ -1368,7 +1377,7 @@ Retrieve a single form with all field details.
 GET /api/v1/forms/FORM-001
 
 **Response:** `200 OK`
-
+```json
 {
   "success": true,
   "data": {
@@ -1441,9 +1450,9 @@ GET /api/v1/forms/FORM-001
     "updatedAt": "2024-01-10T00:00:00Z"
   }
 }
-
+```
 **Response:** `404 Not Found`
-
+```json
 {
   "success": false,
   "error": {
@@ -1451,7 +1460,7 @@ GET /api/v1/forms/FORM-001
     "message": "Form with ID 'FORM-999' not found"
   }
 }
-
+```
 ---
 
 ## Workflow Stages API
@@ -1467,7 +1476,7 @@ Retrieve available workflow stages.
 GET /api/v1/workflow-stages
 
 **Response:** `200 OK`
-
+```json
 {
   "success": true,
   "data": [
@@ -1533,7 +1542,7 @@ GET /api/v1/workflow-stages
     }
   ]
 }
-
+```
 ---
 
 ## Recipients API
@@ -1556,7 +1565,7 @@ Retrieve available recipients for notifications and assignments.
 GET /api/v1/recipients?type=dynamic
 
 **Response:** `200 OK`
-
+```json
 {
   "success": true,
   "data": {
@@ -1620,7 +1629,7 @@ GET /api/v1/recipients?type=dynamic
     ]
   }
 }
-
+```
 ---
 
 ## Error Responses
@@ -1628,7 +1637,7 @@ GET /api/v1/recipients?type=dynamic
 ### Standard Error Format
 
 All error responses follow this format:
-
+```json
 {
   "success": false,
   "error": {
@@ -1637,7 +1646,7 @@ All error responses follow this format:
     "details": []
   }
 }
-
+```
 ### Error Codes Reference
 
 | HTTP Status | Error Code | Description |
@@ -1665,7 +1674,7 @@ All error responses follow this format:
 | 503 | SERVICE_UNAVAILABLE | Service temporarily unavailable |
 
 ### Validation Error Example
-
+```json
 {
   "success": false,
   "error": {
@@ -1710,9 +1719,9 @@ All error responses follow this format:
     ]
   }
 }
-
+```
 ### Conflict Error Example
-
+```json
 {
   "success": false,
   "error": {
@@ -1727,7 +1736,7 @@ All error responses follow this format:
     ]
   }
 }
-
+```
 ---
 
 ## Authentication
@@ -1741,7 +1750,7 @@ Authorization: Bearer <access_token>
 ### Unauthorized Response
 
 **Response:** `401 Unauthorized`
-
+```json
 {
   "success": false,
   "error": {
@@ -1749,11 +1758,11 @@ Authorization: Bearer <access_token>
     "message": "Authentication required. Please provide a valid access token."
   }
 }
-
+```
 ### Token Expired Response
 
 **Response:** `401 Unauthorized`
-
+```json
 {
   "success": false,
   "error": {
@@ -1761,11 +1770,11 @@ Authorization: Bearer <access_token>
     "message": "Access token has expired. Please refresh your token."
   }
 }
-
+```
 ### Forbidden Response
 
 **Response:** `403 Forbidden`
-
+```json
 {
   "success": false,
   "error": {
@@ -1774,7 +1783,7 @@ Authorization: Bearer <access_token>
     "requiredPermission": "workflow:write"
   }
 }
-
+```
 ### Required Permissions
 
 | Action | Required Permission |
@@ -1824,7 +1833,7 @@ X-RateLimit-Window: 60
 ### Rate Limit Exceeded Response
 
 **Response:** `429 Too Many Requests`
-
+```json
 {
   "success": false,
   "error": {
@@ -1835,7 +1844,7 @@ X-RateLimit-Window: 60
     "window": "1 minute"
   }
 }
-
+```
 ---
 
 ## Pagination
@@ -1850,7 +1859,7 @@ All list endpoints support pagination with consistent structure.
 | limit | integer | 10 | 100 | Items per page |
 
 ### Pagination Response Structure
-
+```json
 {
   "pagination": {
     "page": 1,
@@ -1861,7 +1870,7 @@ All list endpoints support pagination with consistent structure.
     "hasPrevPage": false
   }
 }
-
+```
 ---
 
 ## Webhooks (For Action Type: webhook)
@@ -1869,7 +1878,7 @@ All list endpoints support pagination with consistent structure.
 When a workflow action triggers a webhook, the following payload is sent:
 
 ### Webhook Payload
-
+```json
 {
   "event": "workflow.action.triggered",
   "timestamp": "2024-01-28T12:00:00Z",
@@ -1902,7 +1911,7 @@ When a workflow action triggers a webhook, the following payload is sent:
     "order": 5
   }
 }
-
+```
 ### Webhook Headers
 
 Content-Type: application/json
